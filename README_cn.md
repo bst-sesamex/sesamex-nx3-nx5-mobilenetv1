@@ -2,9 +2,9 @@
 
 # MobileNetV1
 
-适用平台为 NX-3（Kalos 开发板，A1000 芯片）和 NX-5（Aura 开发板，C1200 芯片）。
+适用平台为 **NX-3000-D008-M** 和 **NX-5000-D016-M**。
 
-MobileNetV1 1.0 图像分类模型（ImageNet-1k 1000 类，timm 权重）。模型由 BSTNNX 8.3.1 为黑芝麻 NX-3（A1000）与 NX-5（C1200）编译；本仓库提供编译后的模型包、Python 与 C++ 示例、转换配置和测试报告。
+MobileNetV1 1.0 图像分类模型（ImageNet-1k 1000 类，timm 权重）。模型由 BSTNNX 8.3.1 为这两个平台编译。本仓库提供编译后的模型包、Python 与 C++ 示例、转换配置和测试报告。
 
 ## 概述
 
@@ -20,11 +20,11 @@ MobileNetV1 1.0 图像分类模型（ImageNet-1k 1000 类，timm 权重）。模
 
 - 输入：224x224 RGB 图像（mean=0.5, std=0.5 归一化），按 `.meta` 量化为 WHD INT8。
 - 输出：1000 类 logits；softmax 与 Top-K 在 CPU 上完成。
-- 校准说明：C1200 采用 `percentile_0.99999`（`size_limit=200`）；A1000B0 采用 `percentile_0.999999`（`size_limit=200`），避免 `blocks.3.5/conv_dw` 在 ReLU6 前触发 `power_of_two` 量化截断。
+- 校准说明：NX-5000-D016-M 采用 `percentile_0.99999`（`size_limit=200`）；NX-3000-D008-M 采用 `percentile_0.999999`（`size_limit=200`），避免 `blocks.3.5/conv_dw` 在 ReLU6 前触发 `power_of_two` 量化截断。
 
 ## 支持的模型
 
-| 模型 | 任务 | 输入 | 段数 | NX-3（A1000）折算 FPS | NX-5（C1200）折算 FPS |
+| 模型 | 任务 | 输入 | 段数 | NX-3000-D008-M (FPS) | NX-5000-D016-M (FPS) |
 |-|-|-|-:|-:|-:|
 | `mobilenetv1-cls` | 图像分类 | 1x3x224x224 | 1 | [220.50](benchmarks/a1000/mobilenetv1-cls-a1000/classify.md) | [357.86](benchmarks/c1200/mobilenetv1-cls-c1200/classify.md) |
 
@@ -32,7 +32,7 @@ MobileNetV1 1.0 图像分类模型（ImageNet-1k 1000 类，timm 权重）。模
 
 ## 精度
 
-| 模型 | 评测集 | 指标 | FP32（ONNX Runtime） | NX-3（A1000）INT8 | NX-5（C1200）INT8 |
+| 模型 | 评测集 | 指标 | FP32（ONNX Runtime） | NX-3000-D008-M (INT8) | NX-5000-D016-M (INT8) |
 |-|-|-|-:|-:|-:|
 | `mobilenetv1-cls` | Imagenette2-320 val (3925 images) | Top-1 / Top-5 (%) | 82.37 / 97.25 | 74.29 / 93.15 | 74.42 / 93.25 |
 
@@ -40,10 +40,10 @@ MobileNetV1 1.0 图像分类模型（ImageNet-1k 1000 类，timm 权重）。模
 
 ## 模型包
 
-| 芯片 | 模型 | 包目录（按执行顺序） | 大小 | 编译配置 | 测试报告 |
+| 平台 | 模型 | 包目录（按执行顺序） | 大小 | 编译配置 | 测试报告 |
 |-|-|-|-:|-|-|
-| A1000 | `mobilenetv1-cls` | `mobilenetv1-cls-a1000` | 5.8 MiB | [1](conversion/configs/a1000/mobilenetv1-cls-a1000/classify.yaml) | [1](benchmarks/a1000/mobilenetv1-cls-a1000/classify.md) |
-| C1200 | `mobilenetv1-cls` | `mobilenetv1-cls-c1200` | 5.8 MiB | [1](conversion/configs/c1200/mobilenetv1-cls-c1200/classify.yaml) | [1](benchmarks/c1200/mobilenetv1-cls-c1200/classify.md) |
+| NX-3000-D008-M | `mobilenetv1-cls` | `mobilenetv1-cls-a1000` | 5.8 MiB | [1](conversion/configs/a1000/mobilenetv1-cls-a1000/classify.yaml) | [1](benchmarks/a1000/mobilenetv1-cls-a1000/classify.md) |
+| NX-5000-D016-M | `mobilenetv1-cls` | `mobilenetv1-cls-c1200` | 5.8 MiB | [1](conversion/configs/c1200/mobilenetv1-cls-c1200/classify.yaml) | [1](benchmarks/c1200/mobilenetv1-cls-c1200/classify.md) |
 
 模型包在本仓库 `model/<芯片>/<包目录>/` 下，克隆后可直接在板端使用。执行 `sh tools/verify.sh --chip <芯片> <模型>` 按 `manifest.yaml` 校验每个文件的 SHA256。
 
@@ -74,10 +74,10 @@ read -r -p "PyBSNN wheel path: " PYBSNN_WHEEL
 sh tools/install_pybsnn.sh "$PYBSNN_WHEEL"
 ```
 
-在目标板从仓库根目录执行。C++ 示例需要 CMake、C++17 编译器及 OpenCV、libbsnnrt 和 libbsrpc 开发文件。构建目录与启动脚本使用相同的芯片后缀。Kalos 上设 `CHIP=a1000`，Aura 上设 `CHIP=c1200`。
+在目标板从仓库根目录执行。C++ 示例需要 CMake、C++17 编译器及 OpenCV、libbsnnrt 和 libbsrpc 开发文件。构建目录与启动脚本使用相同的芯片后缀。NX-3000-D008-M 上设 `CHIP=a1000`，NX-5000-D016-M 上设 `CHIP=c1200`。
 
 ```bash
-# 板端，在仓库根目录执行（在 A1000 平台上使用 --chip a1000）
+# 板端，在仓库根目录执行（在 NX-3000-D008-M 平台上使用 --chip a1000）
 CHIP=c1200
 python3 tools/zoo.py list
 sh tools/verify.sh --chip "$CHIP" mobilenetv1-cls

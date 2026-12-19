@@ -19,7 +19,7 @@ bstnnx_run --config configs/c1200/mobilenetv1-cls-c1200/classify.yaml
 
 ## Compile configs
 
-| Chip | Package | Config | Float model (`model_path`) | Included | Calibration input |
+| Platform | Package | Config | Float model (`model_path`) | Included | Calibration input |
 |-|-|-|-|-|-|
-| A1000 | `mobilenetv1-cls-a1000` | [configs/a1000/mobilenetv1-cls-a1000/classify.yaml](configs/a1000/mobilenetv1-cls-a1000/classify.yaml) | `./assets/mobilenetv1-cls/mobilenetv1-cls.onnx` | Yes | `./calibration_npy/mobilenetv1-cls` |
-| C1200 | `mobilenetv1-cls-c1200` | [configs/c1200/mobilenetv1-cls-c1200/classify.yaml](configs/c1200/mobilenetv1-cls-c1200/classify.yaml) | `./assets/mobilenetv1-cls/mobilenetv1-cls.onnx` | Yes | `./calibration_npy/mobilenetv1-cls` |
+| NX-3000-D008-M | `mobilenetv1-cls-a1000` | [configs/a1000/mobilenetv1-cls-a1000/classify.yaml](configs/a1000/mobilenetv1-cls-a1000/classify.yaml) | `./assets/mobilenetv1-cls/mobilenetv1-cls.onnx` | Yes | `./calibration_npy/mobilenetv1-cls` |
+| NX-5000-D016-M | `mobilenetv1-cls-c1200` | [configs/c1200/mobilenetv1-cls-c1200/classify.yaml](configs/c1200/mobilenetv1-cls-c1200/classify.yaml) | `./assets/mobilenetv1-cls/mobilenetv1-cls.onnx` | Yes | `./calibration_npy/mobilenetv1-cls` |

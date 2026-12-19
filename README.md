@@ -2,9 +2,9 @@ English | [简体中文](./README_cn.md)
 
 # MobileNetV1
 
-Target platforms are NX-3 (Kalos board, A1000 chip) and NX-5 (Aura board, C1200 chip).
+Supported platforms: **NX-3000-D008-M** and **NX-5000-D016-M**.
 
-MobileNetV1 1.0 (ImageNet-1k 1000 classes, timm weights). Models are compiled with BSTNNX 8.3.1 for Black Sesame NX-3 (A1000) and NX-5 (C1200); this repository provides the compiled packages, Python and C++ samples, conversion configs and test reports.
+MobileNetV1 1.0 (ImageNet-1k 1000 classes, timm weights). Models are compiled with BSTNNX 8.3.1 for both platforms. This repository provides the compiled packages, Python and C++ samples, conversion configs and test reports.
 
 ## Overview
 
@@ -20,11 +20,11 @@ Training code is not part of this repository.
 
 - Input: 224x224 RGB normalized (mean=0.5, std=0.5) quantized to WHD INT8 per `.meta`.
 - Output: 1000-class logits; softmax and Top-K run on CPU.
-- Calibration: C1200 uses `percentile_0.99999` (`size_limit=200`); A1000B0 uses `percentile_0.999999` (`size_limit=200`) to avoid power-of-two scale clipping on `blocks.3.5/conv_dw` before ReLU6.
+- Calibration: NX-5000-D016-M uses `percentile_0.99999` (`size_limit=200`); NX-3000-D008-M uses `percentile_0.999999` (`size_limit=200`) to avoid power-of-two scale clipping on `blocks.3.5/conv_dw` before ReLU6.
 
 ## Supported models
 
-| Model | Task | Input | Parts | NX-3 (A1000) equivalent FPS | NX-5 (C1200) equivalent FPS |
+| Model | Task | Input | Parts | NX-3000-D008-M (FPS) | NX-5000-D016-M (FPS) |
 |-|-|-|-:|-:|-:|
 | `mobilenetv1-cls` | Image classification | 1x3x224x224 | 1 | [220.50](benchmarks/a1000/mobilenetv1-cls-a1000/classify.md) | [357.86](benchmarks/c1200/mobilenetv1-cls-c1200/classify.md) |
 
@@ -32,7 +32,7 @@ Each package runs with random inputs and batch size 1. After one warm-up, a mono
 
 ## Accuracy
 
-| Model | Dataset | Metric | FP32 (ONNX Runtime) | NX-3 (A1000) INT8 | NX-5 (C1200) INT8 |
+| Model | Dataset | Metric | FP32 (ONNX Runtime) | NX-3000-D008-M (INT8) | NX-5000-D016-M (INT8) |
 |-|-|-|-:|-:|-:|
 | `mobilenetv1-cls` | Imagenette2-320 val (3925 images) | Top-1 / Top-5 (%) | 82.37 / 97.25 | 74.29 / 93.15 | 74.42 / 93.25 |
 
@@ -40,10 +40,10 @@ For the evaluation method, see [evaluator/README.md](./evaluator/README.md).
 
 ## Model packages
 
-| Chip | Model | Package directories (execution order) | Size | Config | Report |
+| Platform | Model | Package directories (execution order) | Size | Config | Report |
 |-|-|-|-:|-|-|
-| A1000 | `mobilenetv1-cls` | `mobilenetv1-cls-a1000` | 5.8 MiB | [1](conversion/configs/a1000/mobilenetv1-cls-a1000/classify.yaml) | [1](benchmarks/a1000/mobilenetv1-cls-a1000/classify.md) |
-| C1200 | `mobilenetv1-cls` | `mobilenetv1-cls-c1200` | 5.8 MiB | [1](conversion/configs/c1200/mobilenetv1-cls-c1200/classify.yaml) | [1](benchmarks/c1200/mobilenetv1-cls-c1200/classify.md) |
+| NX-3000-D008-M | `mobilenetv1-cls` | `mobilenetv1-cls-a1000` | 5.8 MiB | [1](conversion/configs/a1000/mobilenetv1-cls-a1000/classify.yaml) | [1](benchmarks/a1000/mobilenetv1-cls-a1000/classify.md) |
+| NX-5000-D016-M | `mobilenetv1-cls` | `mobilenetv1-cls-c1200` | 5.8 MiB | [1](conversion/configs/c1200/mobilenetv1-cls-c1200/classify.yaml) | [1](benchmarks/c1200/mobilenetv1-cls-c1200/classify.md) |
 
 The model packages are stored in this repository under `model/<chip>/<package>/` and can be used on the board right after cloning. Run `sh tools/verify.sh --chip <chip> <model>` to check every file against the SHA256 in `manifest.yaml`.
 
@@ -74,10 +74,10 @@ read -r -p "PyBSNN wheel path: " PYBSNN_WHEEL
 sh tools/install_pybsnn.sh "$PYBSNN_WHEEL"
 ```
 
-Start at the repository root on the board. The C++ demo requires CMake, a C++17 compiler and development files for OpenCV, libbsnnrt and libbsrpc. The build directory uses the chip suffix expected by the launcher. Use `CHIP=a1000` on Kalos or `CHIP=c1200` on Aura.
+Start at the repository root on the board. The C++ demo requires CMake, a C++17 compiler and development files for OpenCV, libbsnnrt and libbsrpc. The build directory uses the chip suffix expected by the launcher. Use `CHIP=a1000` on NX-3000-D008-M or `CHIP=c1200` on NX-5000-D016-M.
 
 ```bash
-# On the board, from the repository root (use --chip a1000 on NX-3 where supported)
+# On the board, from the repository root (use --chip a1000 on NX-3000-D008-M where supported)
 CHIP=c1200
 python3 tools/zoo.py list
 sh tools/verify.sh --chip "$CHIP" mobilenetv1-cls
